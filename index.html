@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Prompt Improver</title>
+<meta name="claude:search" content="A prompt improver for Claude. Paste a rough prompt, choose options, and get a rewritten prompt with the changes and suggestions, then refine it. Two-pane writing editor.">
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--paper:#fff;--ink:#18233a;--mute:#566179;--line:#c5ccdb;--pen:#2346c4;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121a2b;--paper:#1b2439;--ink:#e6eaf4;--mute:#a3adc4;--line:#364260;--pen:#8fa8ff;--on:#101830}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121a2b;--paper:#1b2439;--ink:#e6eaf4;--mute:#a3adc4;--line:#364260;--pen:#8fa8ff;--on:#101830}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif}
+main{max-width:70rem;margin:auto;padding:1.5rem 1rem;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
+header{grid-column:1/-1}
+h1{font:700 2rem/1.2 Literata,Georgia,serif;margin:0}
+h2{font:700 1.1rem Literata,Georgia,serif;margin:0 0 .5rem}
+header p{margin:.25rem 0 0;color:var(--mute)}
+section{display:grid;gap:.75rem;min-width:0}
+textarea,select,input,pre{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:.7rem}
+textarea{min-height:14rem;resize:vertical}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:14rem;border-left:4px solid var(--pen);font-family:Literata,Georgia,serif}
+.row{display:flex;flex-wrap:wrap;gap:.6rem}
+.row label{flex:1 1 9rem;font-size:.9rem;color:var(--mute)}
+button{font:700 1rem 'Atkinson Hyperlegible',system-ui,sans-serif;padding:.65rem 1rem;border-radius:4px;border:1px solid var(--pen);background:var(--pen);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--pen)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.notes{white-space:pre-wrap}
+#status{color:var(--mute);min-height:1.5em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Claude Prompt Improver by SUSH</h1><p>Paste a rough prompt. Get a clearer one that Claude can act on.</p></header>
+<section>
+<h2>Your rough prompt</h2>
+<textarea id="in" aria-label="Your rough prompt" placeholder="Example: help me study for my exam"></textarea>
+<div class="row">
+<label>Task type<select id="type"><option>Detect automatically</option><option>Studying</option><option>Writing</option><option>Coding or HTML</option><option>Research</option><option>Email or message</option><option>Image or design brief</option></select></label>
+<label>Detail<select id="detail"><option>Balanced</option><option>Short</option><option>Thorough</option></select></label>
+<label>Prompt language<select id="lang"><option>Same as mine</option><option>English</option><option>Norwegian</option><option>Nepali</option></select></label>
+</div>
+<label>Audience or extra context (optional)<input id="ctx" placeholder="Who is it for? What will you do with it?"></label>
+<div class="row"><button id="go">Improve prompt</button><button id="stop" class="alt" hidden>Stop</button><button id="clear" class="alt">Clear</button></div>
+<div id="status" role="status"></div>
+</section>
+<section>
+<h2>Improved prompt</h2>
+<pre id="out">Your improved prompt will appear here.</pre>
+<div class="row"><button id="copy" class="alt" disabled>Copy prompt</button></div>
+<div id="chBox" hidden><h2>What changed</h2><div id="ch" class="notes"></div></div>
+<div id="sgBox" hidden><h2>Suggestions and questions</h2><div id="sg" class="notes"></div></div>
+<div id="refBox" hidden><label>Answer the questions or ask for a change<input id="ref" placeholder="Make it shorter, add an example…"></label><p><button id="again">Refine prompt</button></p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let sample=null,ctrl=null,last='',ready=false;
+const keys=['in','type','detail','lang','ctx'];
+try{const s=JSON.parse(localStorage.getItem('draft')||'{}');keys.forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
+document.addEventListener('input',()=>{try{localStorage.setItem('draft',JSON.stringify(Object.fromEntries(keys.map(k=>[k,$(k).value]))))}catch(e){}});
+
+function instructions(extra){
+return `You improve prompts written for Claude. Rewrite the draft; do not carry it out.
+Good Claude prompts state the task and its purpose, give background and audience, describe what success looks like (format, length, tone), explain the reason behind constraints, put long material in XML tags above the question, say what to do rather than what to avoid, and use calm plain language. Keep the user's intent. Do not invent requirements; mark guesses as [ASSUMPTION: ...].
+Task type: ${$('type').value}. Detail: ${$('detail').value}. Language: ${$('lang').value}.
+<context>${$('ctx').value}</context>
+<draft>${$('in').value}</draft>
+${extra}
+Reply in exactly this form:
+<improved>the improved prompt</improved>
+<changes>up to 4 short lines starting with "- "</changes>
+<suggestions>up to 3 short ideas or questions starting with "- "</suggestions>`;
+}
+const part=(t,n)=>{const i=t.indexOf('<'+n+'>');if(i<0)return'';const s=t.slice(i+n.length+2),j=s.indexOf('</'+n+'>');return(j<0?s.replace(/<\/?[a-z]*$/,''):s.slice(0,j)).trim()};
+function show(t){
+ const p=part(t,'improved');if(p){last=p;$('out').textContent=p}
+ for(const[n,el]of[['changes','ch'],['suggestions','sg']]){const v=part(t,n);$(el).textContent=v;$(el+'Box').hidden=!v}
+}
+async function run(extra){
+ if(!$('in').value.trim()){$('status').textContent='Write your rough prompt first.';$('in').focus();return}
+ if(!ready){$('status').textContent='Still connecting. Try again in a moment.';return}
+ if(!sample){last=instructions(extra);$('out').textContent=last;$('copy').disabled=false;$('status').textContent='Claude is not available in this view. Copy this text and paste it into a Claude chat.';return}
+ ctrl=new AbortController();$('go').disabled=$('again').disabled=true;$('stop').hidden=false;$('copy').disabled=true;$('status').textContent='Rewriting…';
+ try{
+  const r=await sample(instructions(extra),{signal:ctrl.signal,cache:false,onText:({text})=>show(text)});
+  show(r.text);if(!part(r.text,'improved')){last=r.text;$('out').textContent=r.text}
+  $('status').textContent=r.truncated?'The reply was cut off. Choose Short detail and try again.':'Done.';
+  $('refBox').hidden=false;
+ }catch(e){
+  $('status').textContent=ctrl.signal.aborted?'Stopped.':e.code==='rate_limited'?'Usage limit reached. Wait a little, then try again.':e.code==='not_granted'?'Permission was not given, so Claude cannot rewrite here.':'Could not finish. Try again.';
+ }
+ $('go').disabled=$('again').disabled=false;$('stop').hidden=true;$('copy').disabled=!last;
+}
+$('go').onclick=()=>run('');
+$('again').onclick=()=>run(`Revise this earlier version.\n<previous>${last}</previous>\n<request>${$('ref').value}</request>`);
+$('stop').onclick=()=>ctrl&&ctrl.abort();
+$('clear').onclick=()=>{ctrl&&ctrl.abort();$('in').value=$('ctx').value=$('ref').value='';last='';$('out').textContent='Your improved prompt will appear here.';$('chBox').hidden=$('sgBox').hidden=$('refBox').hidden=true;$('copy').disabled=true;$('status').textContent='';try{localStorage.removeItem('draft')}catch(e){}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('status').textContent='Copied.'}catch(e){getSelection().selectAllChildren($('out'));$('status').textContent='Text selected. Press copy on your device.'}};
+(async()=>{try{sample=await window.claude.use('sample')}catch(e){}ready=true})();
+</script>
+</body>
+</html>
