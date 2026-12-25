@@ -3,105 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Claude Prompt Improver</title>
-<meta name="claude:search" content="A prompt improver for Claude. Paste a rough prompt, choose options, and get a rewritten prompt with the changes and suggestions, then refine it. Two-pane writing editor.">
-<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<title>ARUNS daily App</title>
+<meta name="viewport" content="A daily planner with a month calendar, a to-do list and a countdown timer. Add tasks to a date, tick them off and time your work. Developed by Arun Dhakal.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1f6;--paper:#fff;--ink:#18233a;--mute:#566179;--line:#c5ccdb;--pen:#2346c4;--on:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121a2b;--paper:#1b2439;--ink:#e6eaf4;--mute:#a3adc4;--line:#364260;--pen:#8fa8ff;--on:#101830}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#121a2b;--paper:#1b2439;--ink:#e6eaf4;--mute:#a3adc4;--line:#364260;--pen:#8fa8ff;--on:#101830}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef4f4;--card:#fff;--ink:#14282f;--dim:#55696f;--main:#1f4e5f;--on:#fff;--hi:#e8a33d;--line:#cfdcde;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c21;--card:#172a31;--ink:#e6f0f1;--dim:#9db3b9;--main:#8fd0e0;--on:#0f1c21;--line:#2c434b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c21;--card:#172a31;--ink:#e6f0f1;--dim:#9db3b9;--main:#8fd0e0;--on:#0f1c21;--line:#2c434b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif}
-main{max-width:70rem;margin:auto;padding:1.5rem 1rem;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
-header{grid-column:1/-1}
-h1{font:700 2rem/1.2 Literata,Georgia,serif;margin:0}
-h2{font:700 1.1rem Literata,Georgia,serif;margin:0 0 .5rem}
-header p{margin:.25rem 0 0;color:var(--mute)}
-section{display:grid;gap:.75rem;min-width:0}
-textarea,select,input,pre{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:.7rem}
-textarea{min-height:14rem;resize:vertical}
-pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:14rem;border-left:4px solid var(--pen);font-family:Literata,Georgia,serif}
-.row{display:flex;flex-wrap:wrap;gap:.6rem}
-.row label{flex:1 1 9rem;font-size:.9rem;color:var(--mute)}
-button{font:700 1rem 'Atkinson Hyperlegible',system-ui,sans-serif;padding:.65rem 1rem;border-radius:4px;border:1px solid var(--pen);background:var(--pen);color:var(--on);cursor:pointer}
-button.alt{background:transparent;color:var(--pen)}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.notes{white-space:pre-wrap}
-#status{color:var(--mute);min-height:1.5em}
-[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:56rem;margin:auto;padding:1.25rem;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));align-items:start}
+header,footer{grid-column:1/-1}
+h1{margin:0;font-size:2.2rem;color:var(--main)}
+h2{margin:0 0 .75rem;font-size:1.15rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:none;padding:.4rem .7rem}
+button{cursor:pointer}
+.go{background:var(--main);color:var(--on);border-color:var(--main)}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#month{flex:1;text-align:center;font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:.5rem}
+#grid button{border:0;padding:.45rem 0;border-bottom:3px solid transparent}
+#grid .has{border-bottom-color:var(--hi)}
+#grid .sel{background:var(--main);color:var(--on)}
+#grid .today{font-weight:700;text-decoration:underline}
+ul{list-style:none;padding:0;margin:.75rem 0 0}
+li{display:flex;gap:.6rem;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--line)}
+li span{flex:1;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;color:var(--dim)}
+#clock{font-size:4rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+#msg{min-height:1.5em;text-align:center;font-weight:700}
+footer{text-align:center;color:var(--dim)}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Claude Prompt Improver by SUSH</h1><p>Paste a rough prompt. Get a clearer one that Claude can act on.</p></header>
+<header><h1>ARUNS daily App</h1></header>
 <section>
-<h2>Your rough prompt</h2>
-<textarea id="in" aria-label="Your rough prompt" placeholder="Example: help me study for my exam"></textarea>
-<div class="row">
-<label>Task type<select id="type"><option>Detect automatically</option><option>Studying</option><option>Writing</option><option>Coding or HTML</option><option>Research</option><option>Email or message</option><option>Image or design brief</option></select></label>
-<label>Detail<select id="detail"><option>Balanced</option><option>Short</option><option>Thorough</option></select></label>
-<label>Prompt language<select id="lang"><option>Same as mine</option><option>English</option><option>Norwegian</option><option>Nepali</option></select></label>
-</div>
-<label>Audience or extra context (optional)<input id="ctx" placeholder="Who is it for? What will you do with it?"></label>
-<div class="row"><button id="go">Improve prompt</button><button id="stop" class="alt" hidden>Stop</button><button id="clear" class="alt">Clear</button></div>
-<div id="status" role="status"></div>
+  <h2>Calendar</h2>
+  <div class="row"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div>
+  <div id="grid"></div>
 </section>
 <section>
-<h2>Improved prompt</h2>
-<pre id="out">Your improved prompt will appear here.</pre>
-<div class="row"><button id="copy" class="alt" disabled>Copy prompt</button></div>
-<div id="chBox" hidden><h2>What changed</h2><div id="ch" class="notes"></div></div>
-<div id="sgBox" hidden><h2>Suggestions and questions</h2><div id="sg" class="notes"></div></div>
-<div id="refBox" hidden><label>Answer the questions or ask for a change<input id="ref" placeholder="Make it shorter, add an example…"></label><p><button id="again">Refine prompt</button></p></div>
+  <h2 id="heading"></h2>
+  <form class="row" id="add"><input id="text" placeholder="What needs doing?" aria-label="New task" style="flex:1;min-width:0" required><button class="go">Add task</button></form>
+  <ul id="list"></ul>
+  <p><button id="all"></button></p>
 </section>
+<section>
+  <h2>Timer</h2>
+  <div id="clock"></div>
+  <div class="row" id="presets" style="justify-content:center"></div>
+  <p class="row" style="justify-content:center"><button class="go" id="start">Start</button><button id="reset">Reset</button></p>
+  <div id="msg" role="status"></div>
+</section>
+<footer>App developed by Arun Dhakal</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let sample=null,ctrl=null,last='',ready=false;
-const keys=['in','type','detail','lang','ctx'];
-try{const s=JSON.parse(localStorage.getItem('draft')||'{}');keys.forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
-document.addEventListener('input',()=>{try{localStorage.setItem('draft',JSON.stringify(Object.fromEntries(keys.map(k=>[k,$(k).value]))))}catch(e){}});
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem('aruns-tasks'))||[]}catch(e){}
+let day=new Date(),view=new Date(day.getFullYear(),day.getMonth(),1),showAll=false;
+function save(){try{localStorage.setItem('aruns-tasks',JSON.stringify(tasks))}catch(e){}draw()}
+function draw(){
+  $('month').textContent=view.toLocaleDateString('en',{month:'long',year:'numeric'});
+  const g=$('grid');g.textContent='';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(n=>g.append(el('small',n)));
+  for(let i=0;i<view.getDay();i++)g.append(el('span'));
+  const last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let n=1;n<=last;n++){
+    const d=new Date(view.getFullYear(),view.getMonth(),n),k=key(d),b=el('button',n);
+    if(tasks.some(t=>t.day===k&&!t.done))b.classList.add('has');
+    if(k===key(new Date()))b.classList.add('today');
+    if(k===key(day)){b.classList.add('sel');b.setAttribute('aria-pressed','true')}
+    b.onclick=()=>{day=d;showAll=false;draw()};
+    g.append(b);
+  }
+  $('heading').textContent=showAll?'All tasks':'To-do for '+day.toLocaleDateString('en',{day:'numeric',month:'short'});
+  $('all').textContent=showAll?'Show selected day':'Show all tasks';
+  const l=$('list');l.textContent='';
+  const shown=tasks.filter(t=>showAll||t.day===key(day));
+  if(!shown.length)l.append(el('li','No tasks yet. Add one above.'));
+  shown.forEach(t=>{
+    const li=el('li'),c=el('input'),x=el('button','Delete');
+    c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label','Done: '+t.title);
+    c.onchange=()=>{t.done=c.checked;save()};
+    x.onclick=()=>{tasks.splice(tasks.indexOf(t),1);save()};
+    if(t.done)li.className='done';
+    li.append(c,el('span',showAll?`${t.title} (${t.day})`:t.title),x);
+    l.append(li);
+  });
+}
+$('add').onsubmit=e=>{e.preventDefault();const v=$('text').value.trim();if(v){tasks.push({title:v,day:key(day),done:false});$('text').value='';save()}};
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);draw()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);draw()};
+$('all').onclick=()=>{showAll=!showAll;draw()};
 
-function instructions(extra){
-return `You improve prompts written for Claude. Rewrite the draft; do not carry it out.
-Good Claude prompts state the task and its purpose, give background and audience, describe what success looks like (format, length, tone), explain the reason behind constraints, put long material in XML tags above the question, say what to do rather than what to avoid, and use calm plain language. Keep the user's intent. Do not invent requirements; mark guesses as [ASSUMPTION: ...].
-Task type: ${$('type').value}. Detail: ${$('detail').value}. Language: ${$('lang').value}.
-<context>${$('ctx').value}</context>
-<draft>${$('in').value}</draft>
-${extra}
-Reply in exactly this form:
-<improved>the improved prompt</improved>
-<changes>up to 4 short lines starting with "- "</changes>
-<suggestions>up to 3 short ideas or questions starting with "- "</suggestions>`;
-}
-const part=(t,n)=>{const i=t.indexOf('<'+n+'>');if(i<0)return'';const s=t.slice(i+n.length+2),j=s.indexOf('</'+n+'>');return(j<0?s.replace(/<\/?[a-z]*$/,''):s.slice(0,j)).trim()};
-function show(t){
- const p=part(t,'improved');if(p){last=p;$('out').textContent=p}
- for(const[n,el]of[['changes','ch'],['suggestions','sg']]){const v=part(t,n);$(el).textContent=v;$(el+'Box').hidden=!v}
-}
-async function run(extra){
- if(!$('in').value.trim()){$('status').textContent='Write your rough prompt first.';$('in').focus();return}
- if(!ready){$('status').textContent='Still connecting. Try again in a moment.';return}
- if(!sample){last=instructions(extra);$('out').textContent=last;$('copy').disabled=false;$('status').textContent='Claude is not available in this view. Copy this text and paste it into a Claude chat.';return}
- ctrl=new AbortController();$('go').disabled=$('again').disabled=true;$('stop').hidden=false;$('copy').disabled=true;$('status').textContent='Rewriting…';
- try{
-  const r=await sample(instructions(extra),{signal:ctrl.signal,cache:false,onText:({text})=>show(text)});
-  show(r.text);if(!part(r.text,'improved')){last=r.text;$('out').textContent=r.text}
-  $('status').textContent=r.truncated?'The reply was cut off. Choose Short detail and try again.':'Done.';
-  $('refBox').hidden=false;
- }catch(e){
-  $('status').textContent=ctrl.signal.aborted?'Stopped.':e.code==='rate_limited'?'Usage limit reached. Wait a little, then try again.':e.code==='not_granted'?'Permission was not given, so Claude cannot rewrite here.':'Could not finish. Try again.';
- }
- $('go').disabled=$('again').disabled=false;$('stop').hidden=true;$('copy').disabled=!last;
-}
-$('go').onclick=()=>run('');
-$('again').onclick=()=>run(`Revise this earlier version.\n<previous>${last}</previous>\n<request>${$('ref').value}</request>`);
-$('stop').onclick=()=>ctrl&&ctrl.abort();
-$('clear').onclick=()=>{ctrl&&ctrl.abort();$('in').value=$('ctx').value=$('ref').value='';last='';$('out').textContent='Your improved prompt will appear here.';$('chBox').hidden=$('sgBox').hidden=$('refBox').hidden=true;$('copy').disabled=true;$('status').textContent='';try{localStorage.removeItem('draft')}catch(e){}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('status').textContent='Copied.'}catch(e){getSelection().selectAllChildren($('out'));$('status').textContent='Text selected. Press copy on your device.'}};
-(async()=>{try{sample=await window.claude.use('sample')}catch(e){}ready=true})();
+let total=300000,left=total,end=0,tick=null,audio=null;
+function paint(){const s=Math.ceil(left/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('start').textContent=tick?'Pause':'Start'}
+function stop(){clearInterval(tick);tick=null}
+function beep(){if(!audio)return;[0,.4,.8].forEach(at=>{const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start(audio.currentTime+at);o.stop(audio.currentTime+at+.25)})}
+$('start').onclick=()=>{
+  $('msg').textContent='';
+  if(tick){left=Math.max(0,end-Date.now());stop();paint();return}
+  try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+  if(!left)left=total;
+  end=Date.now()+left;
+  tick=setInterval(()=>{left=Math.max(0,end-Date.now());if(!left){stop();$('msg').textContent='Time’s up!';beep()}paint()},200);
+  paint();
+};
+function set(ms){stop();total=left=ms;$('msg').textContent='';paint()}
+$('reset').onclick=()=>set(total);
+[1,5,10,25,45,60].forEach(m=>{const b=el('button',m+' min');b.onclick=()=>set(m*60000);$('presets').append(b)});
+draw();paint();
 </script>
 </body>
 </html>
